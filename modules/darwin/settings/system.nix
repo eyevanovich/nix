@@ -36,7 +36,6 @@
           [
             "Applications/Zen.app"
             "Applications/1password.app"
-            "Applications/WezTerm.app"
             "Applications/Ghostty.app"
             "Applications/Rex.app"
             "Applications/Orbstack.app"

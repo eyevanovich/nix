@@ -95,8 +95,8 @@ Most dotfiles use one of these approaches:
 
 2. **Plain `source` with `recursive = true`** - For configs requiring rebuild:
    ```nix
-   home.file.".config/wezterm" = {
-     source = "${config.xdg.configHome}/nix/dotfiles/wezterm";
+   home.file.".config/starship" = {
+     source = ../../../dotfiles/starship;
      recursive = true;
    };
    ```

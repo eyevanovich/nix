@@ -28,7 +28,7 @@ modules/
     settings/      # nix-core, system preferences, host-users
   home-manager/    # Home Manager user-level config
     core.nix       # home.packages — all CLI tools and dev packages
-    programs/      # Per-program modules (helix, fish, git, wezterm, etc.)
+    programs/      # Per-program modules (Helix, fish, Git, Rex, etc.)
 dotfiles/          # Mutable config files symlinked from home-manager modules
 ```
 
@@ -55,11 +55,11 @@ home.file.".config/helix/config.toml".source =
     "${config.xdg.configHome}/nix/dotfiles/helix/config.toml";
 ```
 
-**Plain `source` with `recursive = true` (wezterm, Karabiner assets, starship):** Files
-are copied into the Nix store at build time — edits require a rebuild to take effect:
+**Plain `source` with `recursive = true` (Karabiner assets and Starship):** Home Manager
+copies files into the Nix store at build time. Rebuild to apply edits.
 ```nix
-home.file.".config/wezterm" = {
-  source = "${config.xdg.configHome}/nix/dotfiles/wezterm";
+home.file.".config/starship" = {
+  source = ../../../dotfiles/starship;
   recursive = true;
 };
 ```

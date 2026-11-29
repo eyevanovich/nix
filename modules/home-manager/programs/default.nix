@@ -7,7 +7,6 @@
     ./op-bridge.nix
     ./karabiner.nix
     ./git.nix
-    ./wezterm.nix
     ./fish.nix
     ./eza.nix
     ./sqls.nix

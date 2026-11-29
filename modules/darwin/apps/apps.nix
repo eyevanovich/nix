@@ -118,7 +118,6 @@ in {
         "betterdisplay"
         "flux-app"
         "karabiner-elements"
-        "wezterm"
         "mac-mouse-fix"
         "arq"
         "zen"

@@ -123,15 +123,15 @@ Both `build` and `rebuild` accept an optional hostname argument: `task rebuild -
 │           ├── git.nix
 │           ├── helix.nix
 │           ├── karabiner.nix
+│           ├── rex.nix
 │           ├── sqls.nix
-│           ├── starship.nix
-│           └── wezterm.nix
+│           └── starship.nix
 │
 ├── dotfiles/                          # Raw config files symlinked by home-manager
 │   ├── helix/
 │   ├── karabiner/
+│   ├── rex/
 │   ├── starship/
-│   ├── wezterm/
 │   └── yazi/
 │
 └── overlays/                          # Nixpkgs overlays (package overrides)
