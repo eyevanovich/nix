@@ -4,23 +4,35 @@
 - [ ] `errors.Is` / `errors.As` for sentinel errors
 - [ ] `errors.New` for static error messages (no format verbs)
 - [ ] Error wrapping with `%w` (not `%v`); never concat into the format string
-- [ ] All struct inits use field names
+- [ ] All struct inits use field names; omit zero-value fields unless meaningful
+- [ ] No anonymous inline structs — extract to a named type in `defs.go`
+- [ ] Normalized/enumerated values use package-private constants (in `defs.go`), not raw string literals
 - [ ] `defs.go` holds interfaces, public/DTO types (+ marshalers), constants, sentinel errors; opaque impl struct + alias live in the impl file next to the methods
-- [ ] CDI: consumer defines the interface (service→repo, controller→service); imports point up
+- [ ] No `types.go` for contract surface — DTOs/response/interfaces go in `defs.go` (even if a plan scaffold says otherwise)
+- [ ] CDI: consumer defines the interface (service→repo, controller→service, orchestrator→sub-packages); imports point up; no `var _ producerpkg.Iface` in producer packages
 - [ ] Repo structs private, no `json` tags; controller owns public json-tagged API types; service converts (no pass-through)
 - [ ] Constructors return the concrete alias (`type X = *x`), never an interface; alias receivers `(s Service)`
 - [ ] Alias is already a pointer — no `*Alias` in fields/params/vars (double-pointer build break)
 - [ ] Custom JSON via `MarshalJSON` on a named type, not a `MarshalFoo` utility
+- [ ] Factory wiring uses the opaque-type idiom (`NewXFactory` → alias, `Make()` returns the wired object), not an exported struct; factory *creates only* — lifecycle (`Start`/`Stop`) lives on the produced object, nil-safe when config-disabled
 - [ ] Helper that works on one struct is a method (alias receiver); stateless helpers shared across types in `util.go`
+- [ ] Combine map lookup + type assertion into one comma-ok (`v, ok := m["k"].(T)`)
 - [ ] No method/package-func name shadowing (put the impl on the method)
+- [ ] No useless private wrappers (forwarding-only methods)
 - [ ] Sentinel errors exported only if a consumer does `errors.Is`; otherwise unexported
 - [ ] Controllers expose `Register(app fiber.Router)`; shared path prefixes grouped
 - [ ] Squirrel: dot-imported, db constants for all tables/columns, no raw SQL literals, chainable API
 - [ ] Single shared `*sql.DB` pool; cross-schema reads schema-qualified
+- [ ] Every DB-touching function opens with `db.PrepareContext(ctx, db.Read|db.Write)` + `defer finish()` — at every level; match intent (Read for decrypt-only SELECTs, Write for persists); never hit the raw `*sql.DB` without it
+- [ ] Session-mutating/multi-statement transactions set routing intent **once before `BeginTx`** + retry the whole tx on `driver.ErrBadConn` (`module_store.go` getModules is the known unmigrated offender)
+- [ ] DB errors chained with `%w` (preserve `driver.ErrBadConn` for retry) and the underlying error logged at an indexed/retained level — message and indexed log agree
 - [ ] Bare `defer tx.Rollback()` (don't "fix" the unchecked error)
 - [ ] `sql.NullInt32`/`NullInt16` — assert `v.(int64)`, not `v.(int32)`/`v.(int16)` (driver normalises to int64)
+- [ ] Nullable columns → `db.NullToPointer[T]` (not a new helper, not `if x.Valid`); use `[int64]` for ints and make domain/DTO fields `*int64` not `*int`
+- [ ] Embed non-Go snippets (Lua/SQL/shell/template) via `//go:embed` from `scripts/`, don't inline multi-line string literals
+- [ ] Prefer string concat + `strconv` over `fmt.Sprintf` (required in hot paths)
 - [ ] Lint findings checked against existing code before "fixing" (CI is `go test` only)
-- [ ] No useless private wrappers (forwarding-only methods)
+- [ ] Comments explain *why*, not *what* — delete any that restate the next line
 - [ ] No panics in library code
 - [ ] No `os.Exit` / `log.Fatal` outside `main()`
 - [ ] Goroutines have tracked lifecycles

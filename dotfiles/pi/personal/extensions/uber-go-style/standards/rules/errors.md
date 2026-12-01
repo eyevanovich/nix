@@ -19,3 +19,4 @@ Reserve `fmt.Errorf` for the single case where you wrap with `%w`. Use `errors.N
 | Error with wrapping | `fmt.Errorf("msg %s: %w", s, err)` |
 
 - **Never concat into the format string when wrapping** — `fmt.Errorf("x["+s+"]: %w", err)` uses more memory than `fmt.Errorf("x[%s]: %w", s, err)`.
+- **`errors.New` + concat for non-wrapping value-based returns** — e.g. `errors.New("lambda returned status " + strconv.Itoa(code))`. When wrapping an underlying error, wrap it (`fmt.Errorf("invalid cache TTL %q: %w", s, err)`) rather than restating what the wrapped error already says.

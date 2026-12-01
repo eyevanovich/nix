@@ -1,8 +1,9 @@
 # Functions & Methods
 
 - **Guard clauses first** — handle errors/edge cases with early return; reduce nesting.
+- **Combine map lookup + type assertion into one comma-ok** — `v, ok := m["k"].(T)` is safe on a missing key (nil interface → `(zero, false)`). Prefer it over the nested `raw, ok := m["k"]; if ok { if v, ok := raw.(T); ok {...} }`.
 - **No unnecessary `else`** — if both branches assign a variable, use default + override.
-- **Handler as orchestrator** — entry-point methods delegate to private helpers, stay under ~30 lines.
+- **Handler as orchestrator** — an entry-point method performing 2+ independent operations (each with its own resource/lifecycle or distinct failure semantics) delegates each to a private helper and stays a thin coordinator (~<30 lines). Caveat: don't extract no-op forwarders — each helper must carry real logic.
 - **Function ordering** — group by receiver, sorted by rough call order.
 - **Functional options** — for constructors with 3+ optional params.
 - **No useless private wrappers** — don't add a method that only forwards to another call with no logic; inline it.

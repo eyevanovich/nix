@@ -33,6 +33,7 @@
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -183,12 +184,30 @@ const RULE_ROUTES: RuleRoute[] = [
     file: "database.md",
     tier: "contextual",
     pathPatterns: [/repo/i, /store/i, /repository/i, /migration/i],
-    contentPatterns: [/squirrel/i, /sql\./, /RunWith/, /BeginTx/, /NullInt/],
+    // Squirrel / DB-specific signals only — bare `sql.` matched unrelated wiring (sql.DB).
+    contentPatterns: [
+      /squirrel/i,
+      /\bRunWith\b/,
+      /\bBeginTx\b/,
+      /\bPrepareContext\b/,
+      /\bNullToPointer\b/,
+      /\bsql\.Null/,
+      /\bdb\.\w+Table\b/,
+    ],
   },
   {
     file: "concurrency.md",
     tier: "contextual",
-    contentPatterns: [/\bgo \w/, /sync\./, /chan /, /errgroup/, /WaitGroup/],
+    // Require a real goroutine launch or sync construct — `\bgo \w` matched
+    // comments and `go run` prose.
+    contentPatterns: [
+      /\bgo func\b/,
+      /\bgo \w+[.\w]*\(/,
+      /\bsync\./,
+      /\bchan\b/,
+      /\berrgroup\b/,
+      /\bWaitGroup\b/,
+    ],
   },
   {
     file: "testing.md",
@@ -208,16 +227,18 @@ const RULE_ROUTES: RuleRoute[] = [
     contentPatterns: [/s3\.NewFromConfig/, /aws\.Config/, /s3Region/],
   },
   {
-    file: "conductor.md",
+    file: "embedding.md",
     tier: "contextual",
-    pathPatterns: [/conductor/i, /workflow/i],
-    contentPatterns: [/workflow\.FORK/, /workflow\.JOIN/, /TaskType/],
+    contentPatterns: [/\/\/go:embed/],
   },
   {
     file: "tooling.md",
     tier: "contextual",
     pathPatterns: [/Makefile/, /\.github/, /\/ci\//i],
   },
+  // constants.md is surfaced via the cheat-sheet (core) + /go-standards, not
+  // auto-routed — reliable content detection of "repeated status literals" is
+  // too false-positive prone.
   // checklist.md is loaded only via explicit commands (see /go-standards and scan handler)
 ];
 
@@ -475,6 +496,12 @@ function changedGoFiles(ref: string, cwd: string): string[] {
 // ---------------------------------------------------------------------------
 
 export default function uberGoStyle(pi: ExtensionAPI) {
+  pi.registerMessageRenderer("uber-go-style", (_message, { expanded }, theme) => {
+    if (expanded) return undefined;
+
+    return new Text(theme.fg("accent", "Go standards loaded (Uber Go Style + house rules)"), 0, 0);
+  });
+
   let config = loadConfig();
   let isGo = false;
   /** Armed once a .go file is touched this session (or pre-armed in a Go project). Drives system-prompt injection. */
@@ -590,11 +617,27 @@ export default function uberGoStyle(pi: ExtensionAPI) {
       );
     }
 
-    // Contextual topics — read the file content (best-effort) and match routes.
+    // Contextual topics — match routes against the file content. For write/edit
+    // the on-disk file may not exist yet (new file) or may be pre-edit, so also
+    // inspect the tool input (content / new text) so content routing works on
+    // not-yet-saved code. Fall back to the on-disk read for `read`.
     const absPath = isAbsolute(filePath as string)
       ? (filePath as string)
       : resolve(cwd, filePath as string);
-    const fileContent = readFileSafe(absPath);
+    const input = event.input as {
+      content?: unknown;
+      newText?: unknown;
+      edits?: Array<{ newText?: unknown }>;
+    };
+    const inputParts: string[] = [];
+    if (typeof input.content === "string") inputParts.push(input.content);
+    if (typeof input.newText === "string") inputParts.push(input.newText);
+    if (Array.isArray(input.edits)) {
+      for (const e of input.edits) {
+        if (typeof e?.newText === "string") inputParts.push(e.newText);
+      }
+    }
+    const fileContent = [readFileSafe(absPath), ...inputParts].join("\n");
     const matches = matchContextualRoutes(filePath as string, fileContent);
 
     for (const route of matches) {

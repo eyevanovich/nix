@@ -36,6 +36,24 @@ func sortedKeys(m map[string]Config) []string {
 - `)` is immediately followed by `{` (e.g. `if cond(\n) {`)
 - `)` is immediately followed by `(` (chaining calls)
 
+This applies after `if`, `for`, `switch`, `select`, multi-line call `)`, and deferred function bodies.
+
+## Single-field composite literals on one line (soft preference)
+
+*Not a blocker — `gofmt`/`vet` accept both; readability only.* Prefer the one-line
+form for a single field under the 99-char limit; use multi-line for 2+ fields or
+when it would exceed the limit.
+
+```go
+// Preferred
+out, err := cli.GetFunction(ctx, &lambda.GetFunctionInput{FunctionName: aws.String(name)})
+
+// Avoid for a single field (needless vertical noise)
+out, err := cli.GetFunction(ctx, &lambda.GetFunctionInput{
+    FunctionName: aws.String(name),
+})
+```
+
 ## Prefer string concatenation over `fmt.Sprintf`
 
 Don't use `fmt.Sprintf` to assemble strings — use `+` concat + `strconv`.
@@ -66,7 +84,7 @@ import (
     "fmt"
 
     sq "github.com/Masterminds/squirrel"
-    "gitlab.disney.com/skywalker-sound/avs/..."
+    "example.com/org/project/..."
 )
 ```
 

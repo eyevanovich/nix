@@ -17,7 +17,7 @@ additions) — with near-zero idle context cost.
      **system prompt every turn** once armed, so they stay salient and don't
      decay over a long session. A one-time bridge message also covers the prompt
      where the first touch happened.
-   - **Contextual** (database, concurrency, testing, AWS, conductor, performance,
+   - **Contextual** (database, concurrency, testing, AWS, performance,
      tooling) — injected **once** as a silent steer message the first time Pi
      touches a file whose path or content matches that topic's patterns (e.g.
      `database.md` fires when a repo/store file or SQL content is detected).
@@ -52,13 +52,14 @@ All rules are plain markdown read at runtime — edit them without touching code
 | `standards/rules/types.md` | core | Opaque types, structs, interfaces, `defs.go` pattern |
 | `standards/rules/functions.md` | core | Guard clauses, method vs free func, variable scope |
 | `standards/rules/layering.md` | core | CDI architecture, struct ownership, import direction |
-| `standards/rules/database.md` | contextual | Squirrel chainable API, `sql.Null*` gotchas, transactions |
+| `standards/rules/database.md` | contextual | Squirrel chainable API, `sql.Null*` gotchas, `db.NullToPointer[T]`, `db.PrepareContext` routing, session-mutating tx retry, transactions |
 | `standards/rules/concurrency.md` | contextual | Mutex, channels, goroutine lifecycle |
 | `standards/rules/testing.md` | contextual | Table-driven tests, JSON contract tests |
-| `standards/rules/performance.md` | contextual | `strconv`, pre-sized slices/maps, hot-path rules |
+| `standards/rules/performance.md` | contextual | `strconv`, pre-sized slices/maps, hot-path rules + decision table |
 | `standards/rules/aws.md` | contextual | S3 client region configuration |
-| `standards/rules/conductor.md` | contextual | Conductor SDK enum values |
-| `standards/rules/tooling.md` | contextual | CI setup, intentional lint deviations |
+| `standards/rules/embedding.md` | contextual | Embed non-Go snippets (Lua/SQL) via `//go:embed` |
+| `standards/rules/constants.md` | core mention | Constants over raw string literals for normalized data (surfaced via cheat-sheet + `/go-standards`, not auto-routed) |
+| `standards/rules/tooling.md` | contextual | CI setup, intentional lint deviations (command-only in practice) |
 | `standards/rules/checklist.md` | contextual | Pre-merge checklist (injected by commands) |
 | `standards/uber-go-style-full.md` | — | Full upstream Uber guide. Never injected; parsed into sections served one-at-a-time by the `go_standard` tool. Refresh with `curl -fsSL https://raw.githubusercontent.com/uber-go/guide/master/style.md -o standards/uber-go-style-full.md`. |
 
@@ -66,6 +67,13 @@ All rules are plain markdown read at runtime — edit them without touching code
 file covers which topic and when it fires. To add a rule, edit the relevant
 `standards/rules/<topic>.md` file. To add a new topic, create a new file and
 add a row to `house-rules.md` and a `RuleRoute` entry in `src/index.ts`.
+
+Contextual routing matches against the touched file's path **and** the tool's
+input content (so a brand-new file being written matches on content before it's
+saved to disk). Content patterns are deliberately specific — e.g. `database.md`
+fires on Squirrel/DB signals (`RunWith`, `PrepareContext`, `db.*Table`,
+`sql.Null`) rather than a bare `sql.`, and `concurrency.md` requires a real
+goroutine launch or `sync`/`errgroup` construct rather than the word "go".
 
 ## Deep lookup: the `go_standard` tool
 

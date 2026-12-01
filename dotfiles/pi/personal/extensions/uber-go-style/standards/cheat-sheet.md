@@ -34,5 +34,13 @@
 - Use field tags on marshaled structs (`json:"name"`).
 - Functional options for optional constructor params.
 
+## House high-value (see standards/rules/ for detail)
+- **Constants over strings** for normalized/enumerated values (statuses, modes) — package-private consts in `defs.go`, not raw literals.
+- **No anonymous inline structs** — extract to a named type in `defs.go`.
+- **Single-field composite literals** prefer one line under 99 chars (soft preference).
+- **DB access** always routes through `db.PrepareContext(ctx, db.Read|db.Write)` + `defer finish()` — at every level.
+- **Factory wiring**: extract long `main.go` setup into an opaque-type `factory` (`NewXFactory` → alias, `Make()` returns the wired object), not an exported struct. A factory *creates only* — lifecycle (`Start`/`Stop`) lives on the produced object.
+- Prefer string concat + `strconv` over `fmt.Sprintf`; embed non-Go snippets via `//go:embed`.
+
 ## Always
 - Code must pass `gofmt` (or `goimports`) and `go vet`. This extension auto-checks edited files and reports violations.
