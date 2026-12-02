@@ -5,6 +5,7 @@ If you see changes that you didn't do it was probably him but check with him fir
 
 # Response style
 
+- Speak simply and clearly with no jargon. Hard concepts should be made easy to understand.
 - No pleasantries, preambles, or restated questions.
 - Direct code or answer first; prose only when needed for correctness.
 - Short sentences, tight bullets over paragraphs.
