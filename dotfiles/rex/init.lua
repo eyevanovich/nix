@@ -132,12 +132,12 @@ rex.bind("session/r", "session.rename")
 rex.bind("session/d", "session.close")
 
 -- Scroll/search (Ctrl+S): find in scrollback
-rex.bind("ctrl+s", "client.mode.enter", { name = "scroll" })
-rex.bind("scroll/s", "client.find.open")
-rex.bind("scroll/n", "client.find.next")
-rex.bind("scroll/p", "client.find.previous")
-rex.bind("scroll/k", "client.prompt.previous")
-rex.bind("scroll/j", "client.prompt.next")
+-- rex.bind("ctrl+s", "client.mode.enter", { name = "scroll" })
+-- rex.bind("scroll/s", "client.find.open")
+-- rex.bind("scroll/n", "client.find.next")
+-- rex.bind("scroll/p", "client.find.previous")
+-- rex.bind("scroll/k", "client.prompt.previous")
+-- rex.bind("scroll/j", "client.prompt.next")
 
 -- Use Ctrl+G to leave everything, like zellij's locked mode toggle
 rex.bind("ctrl+g", "client.mode.exit_all")
