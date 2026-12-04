@@ -6,12 +6,6 @@
 
 - You will primarily be working in `fish` shell so work accordingly
 
-# Hard Rules
-
-- <IMPORTANT> NEVER LEAK SECRETS, consider env vars to hold secrets. Ask to read them before attempting <IMPORTANT>
-- Do not be overly verbose with comments, code should be self explainable, only comment when there could be confusion
-  or with complex code.
-
 # Response style
 
 - Speak simply and clearly with no jargon. Hard concepts should be made easy to understand.
@@ -30,7 +24,11 @@
 - Need outside repo -> narrowest known root. Never `/` or `~`.
 
 ## Never dump secrets
+- <IMPORTANT> NEVER LEAK SECRETS, consider env vars to hold secrets. Ask to read them before attempting <IMPORTANT>
+- Do not be overly verbose with comments, code should be self explainable, only comment when there could be confusion
+  or with complex code.
 - NEVER print secret values (passwords, keys, tokens, DSNs with creds). Mask (`sed 's/:[^@]*@/:***@/'`) or assert only the non-secret part (host/flag).
+
 
 ## No big/opaque dumps
 - NO `strings`/`cat`/`xxd`/`hexdump` on multi-MB binaries, plugins, archives. Floods context, slow.
