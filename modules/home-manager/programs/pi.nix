@@ -114,7 +114,7 @@
       "git:github.com/championswimmer/pi-context-usage"
       "npm:pi-powerline-footer"
       "npm:pi-web-access"
-      "npm:@luxusai/pi-hindsight"
+      "npm:@eyevanovich/pi-hindsight"
     ]
     ++ lib.optionals (profile == "personal") [
       "npm:@ryan_nookpi/pi-extension-headroom"
